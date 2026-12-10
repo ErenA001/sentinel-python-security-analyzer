@@ -311,3 +311,36 @@ def test_nvidia_chat_maps_upstream_503_to_service_unavailable(monkeypatch):
             )
 
     assert caught.value.status_code == 503
+
+
+def test_prefixed_secret_assignment_is_detected_by_chat_guard():
+    from security_analyzer.ai.assistant import _contains_secret
+
+    assert _contains_secret('MY_API_KEY = "very-long-secret-value-123"')
+
+
+def test_local_chat_scan_summary_includes_risk_and_action_sections():
+    result = local_chat_response(
+        "Create an executive summary of this Python security scan",
+        {
+            "scan_summary": {
+                "total_findings": 4,
+                "file_count": 2,
+                "high_risk": 2,
+                "severity_counts": {"CRITICAL": 1, "HIGH": 1, "MEDIUM": 2, "LOW": 0, "INFO": 0},
+            },
+            "type_check_summary": {"error_count": 1},
+            "findings": [
+                {"severity": "CRITICAL", "title": "Unsafe deserialization", "rule_id": "PY-SEC-004"},
+                {"severity": "HIGH", "title": "Dynamic code execution", "rule_id": "PY-SEC-002"},
+            ],
+        },
+    )
+    reply = result["reply"]
+    assert "EXECUTIVE SUMMARY" in reply
+    assert "RISK OVERVIEW" in reply
+    assert "TOP PRIORITIES" in reply
+    assert "RECOMMENDED ACTION PLAN" in reply
+    assert "LIMITATIONS" in reply
+    assert "CRITICAL: 1" in reply
+    assert "does not prove exploitability" in reply

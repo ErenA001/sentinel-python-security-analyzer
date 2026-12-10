@@ -1,11 +1,65 @@
-# Project status — v0.7.5 (latest)
+# Project status — v0.8.2 (local candidate; not yet published)
+
+## Current candidate validation
+
+- Frontend Node test suite: **11 passed** in the current build workspace.
+- Security Assistant unit tests: **26 passed** in the current build workspace.
+- Selected backend regression tests: **89 passed** (excluding Flask route, Bandit adapter and mypy adapter tests).
+- Python package compile check: passed.
+- Full Flask test suite and Vite production build must still be re-run on the target Mac after installing the updated requirements and npm dependencies.
+- NVIDIA live API behavior requires a valid user-owned `NVIDIA_API_KEY`; it has not been tested with a real key in this workspace.
+- Synthetic regression dataset: **80 samples**, 10 per custom rule. These fixtures are not a real-world accuracy benchmark.
+
+## Milestone 9: Readability and AI scan summaries (v0.8.2)
+
+- [x] Increase dashboard, assistant and presentation typography for classroom/projector readability.
+- [x] Add a one-click AI scan summary action to the analysis results view.
+- [x] Add summary and remediation-priority actions to the Security Assistant welcome state.
+- [x] Structure local summaries with executive summary, risk overview, top priorities, action plan and limitations.
+- [x] Add a live scan-summary action to the presentation after a real local scan.
+- [x] Require explicit consent before a presentation summary is sent to NVIDIA.
+- [x] Load project-root `.env` automatically with `python-dotenv`; existing environment variables take precedence.
+- [x] Keep `.env` excluded from Git and release packaging.
+- [ ] Re-run the full Flask test suite and Vite production build on the target Mac.
+- [ ] Verify NVIDIA live requests with the user's own key and explicit consent.
+
+## Milestone 8: Interactive presentation mode (v0.8.1)
+
+- [x] Add a full-screen six-slide technical walkthrough with animated architecture and pipeline visuals.
+- [x] Add keyboard navigation, slide dots, Midnight / Projector themes, fullscreen and Escape controls.
+- [x] Add a live local demo using a synthetic source fixture and the existing `/api/scan` endpoint.
+- [x] Display actual scan results returned by the local analyzer; do not fabricate presentation findings.
+- [x] Keep the synthetic source unexecuted and do not persist the submitted source text.
+- [x] Add frontend regression tests and presentation-mode documentation.
+
+## Milestone 7: AST rule hardening and expanded coverage (v0.8.0)
+
+- [x] Resolve common import aliases for `eval`, `exec`, `os.system`, subprocess, pickle, YAML, hashlib, requests, httpx, and SSL checks.
+- [x] Extend SQL construction checks to `%` formatting and `str.format()` patterns.
+- [x] Detect hardcoded secrets in prefixed variable names, object attributes, dictionary values, and keyword arguments.
+- [x] Redact the corresponding secret evidence before persistence and export.
+- [x] Add unsafe YAML deserialization detection (`PY-SEC-006`).
+- [x] Add weak MD5/SHA-1 hash detection (`PY-SEC-007`) with low severity and contextual caveat.
+- [x] Add disabled TLS certificate verification detection (`PY-SEC-008`).
+- [x] Expand the synthetic regression dataset from 50 to 80 examples across eight custom security rules.
+- [x] Correct the Security Assistant's mypy diagnostic field mapping.
+- [x] Add local AI explanations for the three new rules and extend assistant secret guards/redaction.
+- [x] Load the project-root `.env` automatically with `python-dotenv`; existing environment variables take precedence.
+
+## Remaining project work
+
+- [ ] Run `npm run build` in `frontend/` after applying the v0.8.2 update.
+- [ ] Verify the live presentation scan through the local Flask API with Bandit and mypy enabled.
+- [ ] Verify NVIDIA AI responses with the user's own key and explicit consent.
+- [ ] Capture fresh v0.8.2 screenshots and record an updated demonstration video.
+- [ ] Prepare the final academic technical report and 15-slide presentation.
 
 ## Milestone 1: AST analyzer
 
 - [x] Project package and CLI skeleton
 - [x] AST parser and syntax-error reporting
 - [x] Common finding model
-- [x] Five custom security rules
+- [x] Five original custom security rules (expanded to eight in v0.8.0)
 - [x] Exception-handling quality warning
 - [x] Evidence masking for likely hardcoded secrets
 - [x] JSON serialization
@@ -88,8 +142,8 @@
 
 - [x] AI explanation adapter with explicit consent and redaction
 - [ ] Verify English-only structured AI output on the user's NVIDIA account and browser
-- [ ] Architecture and flowchart graphics
-- [ ] Expand the labeled evaluation dataset beyond the current small regression set
+- [x] Architecture and flowchart graphics
+- [x] Expand the labeled evaluation dataset from 50 to 80 synthetic regression samples
 - [ ] Final technical report and presentation
 - [ ] Screenshots and demonstration video
 
@@ -185,3 +239,22 @@ The direct NVIDIA endpoint check confirmed that the pinned model ID is valid and
 - Non-Flask Python tests: 71 passed.
 - Frontend Markdown tests: 5 passed.
 - Flask route tests could not be executed in this build environment because Flask is unavailable and package registry access is blocked. Run the complete test suite on macOS; expected count is 105 tests (71 non-Flask tests and 34 Flask route tests).
+
+
+## v0.8.2 readability and AI summary update
+
+- Dashboard and presentation typography increased for projector readability.
+- Added one-click scan summary from the results page and assistant welcome state.
+- Added live AI summary generation to the presentation after a real local scan.
+- NVIDIA summary requests require explicit consent and send only scan counts plus compact masked finding metadata.
+- Project-root `.env` is loaded automatically; `.env` remains ignored by Git.
+
+
+## v0.8.2 verification notes
+
+- Frontend Node tests: 11 passed in the current build workspace.
+- Security Assistant unit tests: 26 passed in the current build workspace.
+- Python package compile check: passed.
+- Full Flask test suite and Vite production build must still be re-run on the target Mac after installing the updated requirements and npm dependencies.
+- NVIDIA live API behavior requires a valid user-owned `NVIDIA_API_KEY`; it has not been tested with a real key in this workspace.
+- GitHub has not been updated by this package build. Follow `PUBLISH_TO_GITHUB.md` to publish to the existing repository after reviewing the diff.

@@ -1,7 +1,7 @@
 
 # Sentinel — Python Programming Language Security Analyzer
 
-**Sentinel Security Analyzer v0.7.5** is an academic software project for the Programming Languages course (Topic No. 13). It performs static security analysis of Python source code using Python's Abstract Syntax Tree (AST), a focused set of custom security rules, and Bandit. It can optionally run mypy as a separate type-safety check.
+**Sentinel Security Analyzer v0.8.2 (local candidate)** is an academic software project for the Programming Languages course (Topic No. 13). It performs static security analysis of Python source code using Python's Abstract Syntax Tree (AST), a focused set of custom security rules, and Bandit. It can optionally run mypy as a separate type-safety check.
 
 The application accepts individual Python files, pasted source code, and ZIP archives containing Python projects. A Flask API powers a React + Vite dashboard, while SQLite stores scan metadata and findings.
 
@@ -66,6 +66,7 @@ Sentinel is an assistive static-analysis tool. Its findings are heuristic indica
 - Finding explanations with deterministic local guidance when no NVIDIA API key is configured.
 - Optional NVIDIA Nemotron explanations after explicit per-request consent.
 - Scan-aware Security Assistant for focused questions about the current scan and Python security.
+- One-click AI scan summaries with executive overview, severity distribution, remediation priorities and limitations.
 - Server-side API-key handling and masking of selected finding metadata before external processing.
 - Assistant chat history remains in browser memory and is not stored in SQLite.
 
@@ -113,7 +114,10 @@ The current custom rule set includes:
 | `PY-SEC-002` | Dynamic execution through `eval()` or `exec()` | HIGH |
 | `PY-SEC-003` | `os.system()` or subprocess execution with `shell=True` | HIGH |
 | `PY-SEC-004` | Unsafe deserialization through `pickle.load()` or `pickle.loads()` | HIGH |
-| `PY-SEC-005` | Dynamic SQL passed to `execute()` | HIGH |
+| `PY-SEC-005` | Dynamic SQL passed to `execute()` (concatenation, f-strings, `%`, and `.format()`) | HIGH |
+| `PY-SEC-006` | Potential unsafe YAML deserialization | HIGH |
+| `PY-SEC-007` | MD5 or SHA-1 used as a cryptographic hash | LOW |
+| `PY-SEC-008` | TLS certificate verification disabled | HIGH |
 | `PY-QUAL-001` | Broad or silently ignored exception | LOW |
 
 Bandit findings retain their original test IDs and are marked with `source: "bandit"`.
@@ -168,9 +172,7 @@ Copy `.env.example` to `.env` only if you want to configure the optional hosted 
 cp .env.example .env
 ```
 
-Add your own `NVIDIA_API_KEY` to the local `.env` file. Keep `.env` out of version control. Without a key, Sentinel uses local guidance and does not make an external AI request.
-
-The application pins its NVIDIA model ID in the backend rather than accepting a user-provided model override.
+Add your own `NVIDIA_API_KEY` to `.env`. Sentinel loads the project-root `.env` automatically when the Flask backend starts; no shell export is required. The key remains server-side. Keep `.env` out of version control. Without a key, Sentinel uses local guidance and does not make an external AI request. The application pins its NVIDIA model ID in the backend rather than accepting a user-provided model override.
 
 ### 3. Install frontend dependencies
 
@@ -306,15 +308,15 @@ curl -X POST http://127.0.0.1:5000/api/scan \
 
 ### Finding explanations
 
-Without an API key, the application uses built-in rule guidance and makes no external request. To enable hosted NVIDIA explanations, set `NVIDIA_API_KEY` in the backend environment before starting Flask.
+Without an API key, the application uses built-in rule guidance and makes no external request. To enable hosted NVIDIA explanations, add `NVIDIA_API_KEY` to the project-root `.env` file or the backend environment before starting Flask. The backend automatically loads `.env`; the file is ignored by Git.
 
-When NVIDIA mode is enabled, the UI asks for explicit consent before each request. Only selected finding metadata and redacted evidence are sent to the NVIDIA Chat Completions endpoint. The original source file is not sent. The API key is kept server-side.
+When NVIDIA mode is enabled, the UI asks for explicit consent before each request. Only selected finding metadata and redacted evidence are sent to the NVIDIA Chat Completions endpoint. The original source file is not sent. The API key is kept server-side and is never included in the browser bundle or scan reports.
 
 The model ID is pinned to `nvidia/nemotron-3.5-lightning-30b-a3b`. Provider quotas, rate limits, endpoint availability, and account terms may affect requests.
 
 ### Security Assistant
 
-The floating Security Assistant is available when a scan is open. It can summarize the current scan, explain selected findings, and answer focused questions about Python security and remediation.
+The floating Security Assistant is available when a scan is open. It can generate an executive scan summary, explain selected findings, prioritize remediation, and answer focused questions about Python security. The results page also includes a one-click **Generate summary** action. When `NVIDIA_API_KEY` is configured, the request uses NVIDIA Nemotron after explicit per-request consent; without a key, Sentinel provides deterministic local guidance.
 
 The chat endpoint is intentionally constrained:
 
@@ -342,20 +344,20 @@ python -m security_analyzer.evaluation
 
 The evaluation command reports TP, FP, FN, TN, Precision, Recall, F1-score, Specificity, and Accuracy overall and per custom rule.
 
-The current regression dataset contains **50 hand-labeled synthetic examples** across five custom security rules: 10 examples per rule, with five positive and five negative examples per rule. The latest local evaluation reported:
+The current regression dataset contains **80 hand-labeled synthetic examples** across eight custom security rules: 10 examples per rule, with five positive and five negative examples per rule. The latest local evaluation reported:
 
 | Metric | Result |
 |---|---:|
-| True Positive | 25 |
+| True Positive | 40 |
 | False Positive | 0 |
 | False Negative | 0 |
-| True Negative | 25 |
+| True Negative | 40 |
 | Precision | 1.00 |
 | Recall | 1.00 |
 | F1-score | 1.00 |
 | Specificity | 1.00 |
 | Accuracy | 1.00 |
-| Sample count | 50 |
+| Sample count | 80 |
 
 > **Evaluation caveat:** These metrics describe only this small, hand-labeled synthetic regression set. They are not a measure of real-world detection accuracy. A larger, independently labeled dataset and broader external validation are required for meaningful empirical claims.
 
@@ -392,19 +394,30 @@ Create a production frontend build:
 npm run build
 ```
 
-The latest local verification recorded during project preparation was:
+Validation recorded for the v0.8.2 local candidate:
 
-- Python: **107 passed**.
-- Frontend: **5 passed**.
-- Vite production build: **successful**.
-- Synthetic evaluation: **50 samples**.
+- Full Python test suite: **134 passed** in the previous macOS run; re-run after this update before publishing.
+- Frontend Node test suite: **11 passed** in the current build workspace.
+- Security Assistant unit tests: **26 passed** in the current build workspace.
+- Selected backend regression tests: **89 passed** (excluding Flask route, Bandit adapter and mypy adapter tests).
+- Python package compile check: passed.
+- Synthetic regression evaluation: **80 samples** across eight custom rules.
+- Full Flask route suite and Vite production build must still be re-run on the target Mac after installing the updated dependencies.
+- NVIDIA live requests require the user's own API key and explicit consent.
 
-These are local verification results from the development environment; they are not a hosted CI result.
+These are local test results, not a hosted CI result. The 80 synthetic examples are regression fixtures, not an independent real-world benchmark.
+
+
+## Interactive presentation mode
+
+Sentinel includes a full-screen, animated technical walkthrough for classroom demonstrations, with readable projector typography and a live AI scan-summary action. Open it from the dashboard's **Presentation** button or press `P`. Use the arrow keys to navigate, `P` to switch Midnight / Projector themes, `F` for fullscreen, and `Esc` to exit. The six-slide flow covers the architecture, a live local scan, findings, AI consent boundaries, and security limitations.
+
+The live demonstration submits a deliberately unsafe synthetic Python fixture to the local `/api/scan` endpoint with Bandit and mypy enabled. The AI slide can then request a structured summary of the saved scan; NVIDIA mode requires explicit consent, while local guidance works without an API key. The source is analyzed but never executed, and the source text is not stored. Scan metadata and findings are added to local SQLite history. The presentation displays the actual response from the analyzer; it does not fabricate findings. See [docs/PRESENTATION_MODE.md](docs/PRESENTATION_MODE.md) for details.
 
 ## Known limitations
 
 - The custom rule engine is intentionally small and does not perform full interprocedural or data-flow analysis.
-- It does not understand every import alias or prove whether a value is attacker-controlled.
+- It resolves common aliases for selected standard and HTTP libraries, but does not prove whether a value is attacker-controlled or track aliases through arbitrary program flow.
 - It does not cover every possible SQL construction style or all Python vulnerability classes.
 - Bandit may report patterns that require manual review and may produce false positives.
 - mypy checks type consistency; it does not prove that code is secure.
@@ -465,19 +478,13 @@ https://github.com/user-attachments/assets/8bdb3ac0-8e3d-4f32-85f1-6c0fc03210ff
 
 ## Project status
 
-**Sentinel Security Analyzer v0.7.5 is officially published.**
+**Sentinel Security Analyzer v0.8.2 is a local development candidate and has not yet been published to GitHub.**
 
-- Public GitHub repository.
-- Complete Python source code and React frontend.
-- Desktop and mobile screenshots.
-- System architecture and analysis flowcharts.
-- Demo poster and contact sheet.
-- Demonstration video embedded in the README.
-- Downloadable MP4 available through GitHub Releases.
-- Backend tests: **107 passed**.
-- Frontend tests: **5 passed**.
-- Vite production build: **successful**.
+- The public GitHub repository still contains the v0.7.5 release; this v0.8.2 candidate is a local working copy and has not been pushed.
+- The complete Python suite was re-run for v0.8.2; see the latest validation section below.
+- Frontend tests for the v0.8.2 dashboard and presentation update are recorded below.
+- The v0.8.2 Vite production build must be run locally after applying the update.
+- Synthetic regression dataset: **80 examples** across eight custom rules.
+- Existing dashboard screenshots and the older demo video depict an earlier interface. The new interactive presentation mode provides a current animated technical walkthrough; fresh screenshots and a recorded classroom demo are still recommended.
 
-All test results represent local verification and not hosted CI results.
-
-The academic report and presentation slides are separate course deliverables.
+These are local verification results, not a hosted CI result. The academic report and 15-slide course presentation remain separate deliverables. For the existing repository publishing steps and safe handoff to teammates, see [PUBLISH_TO_GITHUB.md](PUBLISH_TO_GITHUB.md).

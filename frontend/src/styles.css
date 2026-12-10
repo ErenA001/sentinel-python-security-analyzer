@@ -1022,7 +1022,7 @@ a { color: inherit; text-decoration: none; }
 
 /* --------------------------------------------------------------------------
 
-   SENTINEL v0.7.5 - DARK SECURITY OPERATIONS THEME
+   SENTINEL SECURITY OPERATIONS THEME
 
    Visual-only layer: preserves the existing React component structure.
 
@@ -1847,7 +1847,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 /* --------------------------------------------------------------------------
-   SENTINEL v0.7.5 - MOBILE REFINEMENTS
+   SENTINEL MOBILE REFINEMENTS
    Responsive-only adjustments. Desktop layout and existing interactions stay
    unchanged. Scan history becomes readable cards on narrow screens.
    -------------------------------------------------------------------------- */
@@ -2276,3 +2276,90 @@ body {
     transform: none;
   }
 }
+
+/* Interactive technical presentation launcher */
+.presentation-launch-button {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  color: #b8f8e7;
+  border: 1px solid rgba(53, 214, 165, .25);
+  border-radius: 8px;
+  background: rgba(28, 177, 137, .08);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: .18s ease;
+}
+.presentation-launch-button:hover {
+  color: #eafff8;
+  border-color: rgba(53, 214, 165, .52);
+  background: rgba(28, 177, 137, .16);
+  transform: translateY(-1px);
+}
+.presentation-launch-button svg { color: #49dfb5; }
+.presentation-launch-button kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  color: #c6f8e9;
+  border: 1px solid rgba(198, 248, 233, .18);
+  border-radius: 4px;
+  background: rgba(255,255,255,.05);
+  font: 800 8px 'DM Sans', sans-serif;
+}
+@media (max-width: 650px) {
+  .presentation-launch-button { min-width: 34px; width: 34px; padding: 0; }
+  .presentation-launch-button span, .presentation-launch-button kbd { display: none; }
+}
+
+
+/* v0.8.2 readability pass: larger type for desktop, classroom and projector viewing. */
+.page-heading .eyebrow, .section-heading-row .eyebrow { font-size: 11px !important; }
+.page-heading h1 { font-size: clamp(30px, 2.4vw, 38px) !important; line-height: 1.15 !important; }
+.page-heading > div > p, .section-heading-row p { font-size: 15px !important; line-height: 1.6 !important; }
+.nav-item { font-size: 14px !important; }
+.nav-label, .brand-caption { font-size: 10px !important; }
+.workspace-copy strong, .user-copy strong, .sidebar-security-card strong { font-size: 12px !important; }
+.workspace-copy span, .user-copy span, .sidebar-security-card p { font-size: 11px !important; }
+.breadcrumb { font-size: 13px !important; }
+.backend-pill { font-size: 12px !important; }
+.metric-card-label, .metric-card-note, .metric-label, .metric-note { font-size: 12px !important; }
+.metric-card-value, .metric-value { font-size: 25px !important; }
+.panel-heading h2, .section-heading-row h2 { font-size: 20px !important; }
+.panel-heading p, .section-heading-row p { font-size: 14px !important; }
+.finding-title-line strong { font-size: 14px !important; }
+.finding-subline { font-size: 12px !important; }
+.result-count, .filter-select select, .search-field input { font-size: 13px !important; }
+.detail-title-wrap h3 { font-size: 19px !important; }
+.detail-title-wrap p, .recommendation-box p { font-size: 14px !important; line-height: 1.65 !important; }
+.detail-facts span, .detail-facts strong, .detail-source span, .detail-source strong { font-size: 12px !important; }
+.ai-explanation-heading > div { font-size: 14px !important; }
+.ai-explanation-heading > span, .ai-explanation-result > span { font-size: 12px !important; }
+.ai-explanation-section h5 { font-size: 13px !important; }
+.ai-explanation-section p { font-size: 14px !important; line-height: 1.7 !important; }
+.ai-explanation-example code { font-size: 12px !important; }
+.assistant-panel-title strong { font-size: 15px !important; }
+.assistant-panel-title span, .assistant-privacy-note { font-size: 12px !important; }
+.assistant-message, .assistant-rich-content p, .assistant-rich-content ul, .assistant-rich-content ol { font-size: 14px !important; line-height: 1.7 !important; }
+.assistant-rich-content h4 { font-size: 15px !important; }
+.assistant-code-block code { font-size: 12px !important; }
+.assistant-composer textarea { font-size: 14px !important; }
+.assistant-composer-footer span { font-size: 11px !important; }
+.assistant-suggestion { font-size: 12px !important; }
+.assistant-suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.scan-ai-summary-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; padding: 16px 18px; border: 1px solid #dce7fb; border-radius: 13px; background: linear-gradient(110deg, #f5f8ff, #fff); box-shadow: 0 7px 22px rgba(35, 65, 120, .045); }
+.scan-ai-summary-icon { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 12px; color: #4568d6; background: #e8efff; }
+.scan-ai-summary-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.scan-ai-summary-copy strong { color: #243653; font-size: 15px; }
+.scan-ai-summary-copy span { color: #687991; font-size: 13px; }
+.scan-ai-provider { padding: 6px 9px; border: 1px solid #e0e7f1; border-radius: 999px; color: #64748b; background: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.scan-ai-provider.provider-nvidia { color: #166b57; border-color: #cbeadd; background: #f1fbf6; }
+.scan-ai-summary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; color: #fff; background: linear-gradient(135deg, #526fe0, #3857c5); font-size: 13px; font-weight: 800; box-shadow: 0 6px 16px rgba(65, 96, 200, .18); }
+.scan-ai-summary-button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+@media (max-width: 760px) { .scan-ai-summary-bar { align-items: flex-start; flex-wrap: wrap; } .scan-ai-summary-copy { flex-basis: calc(100% - 60px); } .scan-ai-provider { margin-left: 56px; } .scan-ai-summary-button { margin-left: auto; } }

@@ -1,6 +1,6 @@
 # Sentinel Programming Language Security Analyzer
 
-## Source-Code Analysis Flowchart — Version 0.7.5
+## Source-Code Analysis Flowchart — Version 0.8.0
 
 This flowchart describes the implemented scan workflow, including single-file input, ZIP validation, optional scanners, result storage, and optional AI assistance.
 
@@ -31,7 +31,7 @@ flowchart TD
     PARSE --> VALID{Syntax valid?}
     VALID -->|No| SYNTAX[Record file-level syntax error]
     VALID -->|Yes| AST[Walk AST with custom security rules]
-    AST --> RULES[Detect selected security and exception-handling patterns]
+    AST --> RULES[Apply eight custom security rules and exception-quality check]
     RULES --> BANDITQ{Bandit enabled?}
     BANDITQ -->|Yes| BANDIT[Run Bandit with fixed arguments, shell=False, and timeout]
     BANDITQ -->|No| JOIN[Collect available findings]
@@ -108,4 +108,4 @@ The ZIP intake path applies the following checks before source files enter the a
 - **Scanner warnings:** Explain when an optional scanner is unavailable or cannot complete.
 - **AI responses:** Advisory explanations only; they do not change findings, severity, or scan results.
 
-The expanded evaluation utility uses 50 hand-labeled synthetic regression samples (10 per custom security rule: five vulnerable and five safe). Its metrics are useful for regression checks only and are not evidence of production detection accuracy.
+The expanded evaluation utility uses 80 hand-labeled synthetic regression samples (10 per custom security rule across eight custom rules: five vulnerable and five safe). Its metrics are useful for regression checks only and are not evidence of production detection accuracy.

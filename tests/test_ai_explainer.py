@@ -180,3 +180,21 @@ def test_nvidia_timeout_maps_to_gateway_timeout_without_retry(monkeypatch):
 
     assert caught.value.status_code == 504
     mocked.assert_called_once()
+
+
+def test_local_explanations_cover_new_security_rules():
+    from security_analyzer.ai.explainer import local_explanation
+
+    for rule_id in ("PY-SEC-006", "PY-SEC-007", "PY-SEC-008"):
+        result = local_explanation({"rule_id": rule_id, "title": "Example finding"})
+        assert result["explanation"]
+        assert result["safer_approach"]
+
+
+def test_prefixed_secret_assignment_is_redacted_before_ai_processing():
+    from security_analyzer.ai.explainer import redact_sensitive_text
+
+    secret = "very-long-prefixed-secret-value"
+    result = redact_sensitive_text(f'MY_API_KEY = "{secret}"')
+    assert secret not in result
+    assert "[REDACTED]" in result

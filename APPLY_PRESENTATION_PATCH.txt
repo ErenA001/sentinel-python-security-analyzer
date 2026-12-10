@@ -1,0 +1,25 @@
+SENTINEL v0.8.1 PRESENTATION PATCH
+
+Apply this patch from the root of your existing sentinel-python-security-analyzer-main folder.
+
+1. Download sentinel-v0.8.1-presentation-patch.zip into your Downloads folder.
+2. In Terminal, run:
+
+   cd ~/Downloads/sentinel-python-security-analyzer-main
+   unzip -o ~/Downloads/sentinel-v0.8.1-presentation-patch.zip -d .
+
+3. Run the frontend tests and production build:
+
+   cd frontend
+   npm test
+   npm run build
+   cd ..
+
+4. Start Sentinel:
+
+   source .venv/bin/activate
+   python -m security_analyzer.web
+
+5. Open http://127.0.0.1:5000 and select Presentation, or press P.
+
+The patch does not include .venv, node_modules, local SQLite databases, or API keys.

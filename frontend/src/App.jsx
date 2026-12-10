@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { parseAssistantMarkdown } from './assistantMarkdown.js';
+import PresentationMode from './PresentationMode.jsx';
 import {
   Activity,
   AlertCircle,
@@ -258,6 +259,7 @@ function App() {
   const [severityFilter, setSeverityFilter] = useState('ALL');
   const [findingSearch, setFindingSearch] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [presentationOpen, setPresentationOpen] = useState(false);
   const fileInputRef = useRef(null);
 
   const currentResult = useMemo(() => getScanResult(activeScan), [activeScan]);
@@ -324,9 +326,24 @@ function App() {
     setAssistantDraft('');
   }, [activeScan?.scan_id]);
 
+  useEffect(() => {
+    const openPresentationShortcut = (event) => {
+      const target = event.target;
+      const isTyping = target instanceof HTMLElement && (
+        target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]')
+      );
+      if (!isTyping && !presentationOpen && event.key.toLowerCase() === 'p') {
+        event.preventDefault();
+        setPresentationOpen(true);
+      }
+    };
+    window.addEventListener('keydown', openPresentationShortcut);
+    return () => window.removeEventListener('keydown', openPresentationShortcut);
+  }, [presentationOpen]);
+
   const assistantGreeting = {
     role: 'assistant',
-    content: 'May I suggest a security improvement? I can review this scan, explain findings, and help prioritize safer fixes. I use limited masked finding metadata only; the original source files are not sent.'
+    content: 'I can summarize this scan, explain findings, and help prioritize safer fixes. NVIDIA Nemotron is available when configured; otherwise I use local rule-based guidance. Only limited masked scan metadata is used, never the original source files.'
   };
 
   const openAssistant = () => {
@@ -339,6 +356,16 @@ function App() {
     const baseMessages = assistantMessages.length ? assistantMessages : [assistantGreeting];
     if (assistantMessages.length === 0) setAssistantMessages(baseMessages);
     sendAssistantMessage('Review this scan and suggest the three highest-priority security improvements.', baseMessages);
+  };
+
+  const openAssistantAndSummarize = () => {
+    setAssistantOpen(true);
+    const baseMessages = assistantMessages.length ? assistantMessages : [assistantGreeting];
+    if (assistantMessages.length === 0) setAssistantMessages(baseMessages);
+    sendAssistantMessage(
+      'Create an executive security summary of this Python security scan. Use headings: EXECUTIVE SUMMARY, RISK OVERVIEW, TOP PRIORITIES, RECOMMENDED ACTION PLAN, and LIMITATIONS. Report the supplied severity counts accurately, prioritize critical and high findings, distinguish static-analysis indicators from proven exploitability, and do not invent missing details.',
+      baseMessages,
+    );
   };
 
   const sendAssistantMessage = async (messageOverride = null, historyOverride = null, consentGranted = false) => {
@@ -627,6 +654,7 @@ function App() {
           </div>
           <div className="topbar-right">
             <div className={`backend-pill ${backendStatus}`}><span className="status-dot" />{backendStatus === 'checking' ? 'Checking API' : backendStatus === 'online' ? 'API connected' : 'API offline'}</div>
+            <button className="presentation-launch-button" type="button" onClick={() => setPresentationOpen(true)} title="Open interactive presentation (P)"><Play size={15} /><span>Presentation</span><kbd>P</kbd></button>
             <button className="icon-button notification-button" title="No new notifications"><Bell size={18} /><i /></button>
             <div className="topbar-avatar">E</div>
           </div>
@@ -664,6 +692,7 @@ function App() {
               aiExplanationLoading={aiExplanationLoading}
               aiExplanationError={aiExplanationError}
               onExplainFinding={explainFinding}
+              onSummarize={openAssistantAndSummarize}
             />
           )}
 
@@ -693,7 +722,7 @@ function App() {
             <HistoryView history={history} loading={historyLoading} onRefresh={loadHistory} onOpen={openHistoryItem} />
           )}
 
-          <footer className="page-footer"><span>Sentinel Security Analyzer <b>v0.7.5</b></span><span><LockKeyhole size={12} /> Static analysis only · Source code is never executed</span></footer>
+          <footer className="page-footer"><span>Sentinel Security Analyzer <b>v0.8.2</b></span><span><LockKeyhole size={12} /> Static analysis only · Source code is never executed</span></footer>
         </div>
       </main>
 
@@ -702,6 +731,7 @@ function App() {
           open={assistantOpen}
           onOpen={openAssistant}
           onOpenAndReview={openAssistantAndReview}
+          onSummarize={openAssistantAndSummarize}
           onClose={() => setAssistantOpen(false)}
           messages={assistantMessages}
           draft={assistantDraft}
@@ -731,6 +761,7 @@ function App() {
         </div>
       )}
       {toast && <div className="toast"><CheckCircle2 size={17} />{toast}</div>}
+      {presentationOpen && <PresentationMode onClose={() => setPresentationOpen(false)} />}
     </div>
   );
 }
@@ -783,7 +814,7 @@ function AssistantRichContent({ content }) {
   );
 }
 
-function SecurityAssistantWidget({ open, onOpen, onOpenAndReview, onClose, messages, draft, setDraft, loading, error, onSend, aiMode }) {
+function SecurityAssistantWidget({ open, onOpen, onOpenAndReview, onSummarize, onClose, messages, draft, setDraft, loading, error, onSend, aiMode }) {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
@@ -816,7 +847,10 @@ function SecurityAssistantWidget({ open, onOpen, onOpenAndReview, onClose, messa
                 {item.role === 'assistant' ? <AssistantRichContent content={item.content} /> : <div className="assistant-user-content">{item.content}</div>}
                 {item.model && <small>{item.provider === 'nvidia' ? `NVIDIA · ${item.model}` : 'Local guidance'}</small>}
                 {index === 0 && item.role === 'assistant' && messages.length === 1 && (
-                  <button className="assistant-suggestion" onClick={() => onSend('Review this scan and suggest the three highest-priority security improvements.')}>Review this scan <ArrowRight size={13} /></button>
+                  <div className="assistant-suggestions">
+                    <button className="assistant-suggestion" onClick={onSummarize}><Sparkles size={13} /> Summarize this scan</button>
+                    <button className="assistant-suggestion" onClick={() => onSend('Review this scan and suggest the three highest-priority security improvements.')}><ArrowRight size={13} /> Prioritize fixes</button>
+                  </div>
                 )}
               </div>
             ))}
@@ -878,6 +912,7 @@ function OverviewView({
   aiExplanationLoading,
   aiExplanationError,
   onExplainFinding,
+  onSummarize,
 }) {
   const hasScan = Boolean(activeScan && currentResult);
   const selected = selectedFinding || currentResult?.findings?.[0] || null;
@@ -942,6 +977,20 @@ function OverviewView({
             <MetricCard icon={Activity} label="Medium" value={counts.MEDIUM || 0} note="Review recommended" tone="amber" />
             <MetricCard icon={BadgeCheck} label="Low / Info" value={(counts.LOW || 0) + (counts.INFO || 0)} note="Best-practice warnings" tone="green" />
           </div>
+
+          <section className="scan-ai-summary-bar" aria-label="AI scan summary">
+            <div className="scan-ai-summary-icon"><Sparkles size={20} /></div>
+            <div className="scan-ai-summary-copy">
+              <strong>AI scan summary</strong>
+              <span>Executive overview, risk priorities and remediation plan.</span>
+            </div>
+            <span className={`scan-ai-provider ${aiMode === 'nvidia' ? 'provider-nvidia' : ''}`}>
+              {aiMode === 'nvidia' ? 'NVIDIA Nemotron' : 'Local guidance'}
+            </span>
+            <button className="scan-ai-summary-button" type="button" onClick={onSummarize}>
+              <Sparkles size={15} /> Generate summary
+            </button>
+          </section>
 
           <div className="results-layout">
             <section className="panel findings-panel">

@@ -84,8 +84,13 @@ def redact_sensitive_text(value: Any) -> str:
     )
     text = assignment.sub(lambda m: f"{m.group(1)}{m.group(2)}[REDACTED]{m.group(4)}", text)
     text = re.sub(
-        r"(?i)(\b(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|client[_-]?secret)\b\s*[:=]\s*)([^\s,;]+)",
+        r"(?i)(\b(?:[A-Za-z_]\w*?)?(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|client[_-]?secret|credential)\w*\b\s*[:=]\s*)([^\s,;]+)",
         r"\1[REDACTED]",
+        text,
+    )
+    text = re.sub(
+        r"(?i)(['\"][^'\"]*(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|client[_-]?secret|credential)[^'\"]*['\"]\s*:\s*)(['\"])(.*?)(\2)",
+        lambda match: f"{match.group(1)}{match.group(2)}[REDACTED]{match.group(4)}",
         text,
     )
     text = re.sub(r"(?i)(authorization\s*:\s*bearer\s+)[A-Za-z0-9._~+/-]+=*", r"\1[REDACTED]", text)
@@ -129,6 +134,25 @@ def local_explanation(finding: dict[str, Any]) -> dict[str, str]:
             "text is inserted into the query, it may change the query's meaning.",
             "Use parameterized queries and pass values separately from the SQL text. "
             "Do not construct SQL by interpolating user input.",
+        ),
+        "PY-SEC-006": (
+            "The YAML loader may construct Python objects while parsing the document. "
+            "Loading YAML from an untrusted source can therefore create deserialization risk.",
+            "Use yaml.safe_load() for untrusted YAML. If a custom loader is required, "
+            "review its constructors and restrict the accepted document structure.",
+        ),
+        "PY-SEC-007": (
+            "MD5 and SHA-1 have known collision weaknesses and should not be used "
+            "where cryptographic collision resistance is required. A checksum-only "
+            "use may be acceptable, so review the context.",
+            "Use SHA-256 or a stronger approved digest for security-sensitive integrity. "
+            "For passwords, use a dedicated password-hashing function such as Argon2id or scrypt.",
+        ),
+        "PY-SEC-008": (
+            "The code disables TLS certificate verification. This can let an attacker "
+            "intercept traffic or impersonate the server without the client detecting it.",
+            "Keep certificate verification enabled. Configure a trusted CA bundle "
+            "instead of setting verify=False or creating an unverified SSL context.",
         ),
         "PY-QUAL-001": (
             "A broad or empty exception handler can hide failures and make the program "

@@ -298,5 +298,185 @@
     "rule_id": "PY-SEC-005",
     "label": "safe",
     "source": "command = 'report ' + report_name\ncursor.execute('SELECT * FROM users WHERE id = ?', (user_id,))\n"
+  },
+  {
+    "id": "yaml-positive-01",
+    "rule_id": "PY-SEC-006",
+    "label": "vulnerable",
+    "source": "import yaml\nconfig = yaml.load(raw_yaml)\n"
+  },
+  {
+    "id": "yaml-positive-02",
+    "rule_id": "PY-SEC-006",
+    "label": "vulnerable",
+    "source": "from yaml import load\nconfig = load(untrusted_data)\n"
+  },
+  {
+    "id": "yaml-positive-03",
+    "rule_id": "PY-SEC-006",
+    "label": "vulnerable",
+    "source": "import yaml as y\nconfig = y.unsafe_load(blob)\n"
+  },
+  {
+    "id": "yaml-positive-04",
+    "rule_id": "PY-SEC-006",
+    "label": "vulnerable",
+    "source": "from yaml import unsafe_load as restore\nvalue = restore(payload)\n"
+  },
+  {
+    "id": "yaml-positive-05",
+    "rule_id": "PY-SEC-006",
+    "label": "vulnerable",
+    "source": "import yaml\nfor item in yaml.load_all(document):\n    process(item)\n"
+  },
+  {
+    "id": "yaml-negative-01",
+    "rule_id": "PY-SEC-006",
+    "label": "safe",
+    "source": "import yaml\nconfig = yaml.safe_load(raw_yaml)\n"
+  },
+  {
+    "id": "yaml-negative-02",
+    "rule_id": "PY-SEC-006",
+    "label": "safe",
+    "source": "import yaml\nconfig = yaml.load(raw_yaml, Loader=yaml.SafeLoader)\n"
+  },
+  {
+    "id": "yaml-negative-03",
+    "rule_id": "PY-SEC-006",
+    "label": "safe",
+    "source": "import yaml\nconfig = yaml.load(raw_yaml, Loader=yaml.CSafeLoader)\n"
+  },
+  {
+    "id": "yaml-negative-04",
+    "rule_id": "PY-SEC-006",
+    "label": "safe",
+    "source": "from yaml import SafeLoader, load\nconfig = load(raw_yaml, Loader=SafeLoader)\n"
+  },
+  {
+    "id": "yaml-negative-05",
+    "rule_id": "PY-SEC-006",
+    "label": "safe",
+    "source": "import json\nconfig = json.loads(raw_json)\n"
+  },
+  {
+    "id": "hash-positive-01",
+    "rule_id": "PY-SEC-007",
+    "label": "vulnerable",
+    "source": "import hashlib\ndigest = hashlib.md5(data)\n"
+  },
+  {
+    "id": "hash-positive-02",
+    "rule_id": "PY-SEC-007",
+    "label": "vulnerable",
+    "source": "import hashlib\ndigest = hashlib.sha1(data)\n"
+  },
+  {
+    "id": "hash-positive-03",
+    "rule_id": "PY-SEC-007",
+    "label": "vulnerable",
+    "source": "from hashlib import md5 as weak_hash\ndigest = weak_hash(data)\n"
+  },
+  {
+    "id": "hash-positive-04",
+    "rule_id": "PY-SEC-007",
+    "label": "vulnerable",
+    "source": "import hashlib as h\ndigest = h.md5(data)\n"
+  },
+  {
+    "id": "hash-positive-05",
+    "rule_id": "PY-SEC-007",
+    "label": "vulnerable",
+    "source": "from hashlib import sha1\ndigest = sha1(data)\n"
+  },
+  {
+    "id": "hash-negative-01",
+    "rule_id": "PY-SEC-007",
+    "label": "safe",
+    "source": "import hashlib\ndigest = hashlib.sha256(data)\n"
+  },
+  {
+    "id": "hash-negative-02",
+    "rule_id": "PY-SEC-007",
+    "label": "safe",
+    "source": "import hashlib\ndigest = hashlib.sha512(data)\n"
+  },
+  {
+    "id": "hash-negative-03",
+    "rule_id": "PY-SEC-007",
+    "label": "safe",
+    "source": "import hashlib\ndigest = hashlib.blake2b(data)\n"
+  },
+  {
+    "id": "hash-negative-04",
+    "rule_id": "PY-SEC-007",
+    "label": "safe",
+    "source": "import hmac, hashlib\ndigest = hmac.new(key, data, hashlib.sha256)\n"
+  },
+  {
+    "id": "hash-negative-05",
+    "rule_id": "PY-SEC-007",
+    "label": "safe",
+    "source": "import hashlib\ndigest = hashlib.scrypt(password, salt=salt, n=2**14, r=8, p=1)\n"
+  },
+  {
+    "id": "tls-positive-01",
+    "rule_id": "PY-SEC-008",
+    "label": "vulnerable",
+    "source": "import requests\nresponse = requests.get(url, verify=False)\n"
+  },
+  {
+    "id": "tls-positive-02",
+    "rule_id": "PY-SEC-008",
+    "label": "vulnerable",
+    "source": "import requests as client\nresponse = client.post(url, verify=False)\n"
+  },
+  {
+    "id": "tls-positive-03",
+    "rule_id": "PY-SEC-008",
+    "label": "vulnerable",
+    "source": "from requests import get\nresponse = get(url, verify=False)\n"
+  },
+  {
+    "id": "tls-positive-04",
+    "rule_id": "PY-SEC-008",
+    "label": "vulnerable",
+    "source": "import httpx\nresponse = httpx.get(url, verify=False)\n"
+  },
+  {
+    "id": "tls-positive-05",
+    "rule_id": "PY-SEC-008",
+    "label": "vulnerable",
+    "source": "import ssl\ncontext = ssl._create_unverified_context()\n"
+  },
+  {
+    "id": "tls-negative-01",
+    "rule_id": "PY-SEC-008",
+    "label": "safe",
+    "source": "import requests\nresponse = requests.get(url, timeout=5)\n"
+  },
+  {
+    "id": "tls-negative-02",
+    "rule_id": "PY-SEC-008",
+    "label": "safe",
+    "source": "import requests\nresponse = requests.get(url, verify=True)\n"
+  },
+  {
+    "id": "tls-negative-03",
+    "rule_id": "PY-SEC-008",
+    "label": "safe",
+    "source": "import httpx\nresponse = httpx.get(url, verify=True)\n"
+  },
+  {
+    "id": "tls-negative-04",
+    "rule_id": "PY-SEC-008",
+    "label": "safe",
+    "source": "import ssl\ncontext = ssl.create_default_context()\n"
+  },
+  {
+    "id": "tls-negative-05",
+    "rule_id": "PY-SEC-008",
+    "label": "safe",
+    "source": "import httpx\nclient = httpx.Client(verify=ca_bundle_path)\n"
   }
 ]

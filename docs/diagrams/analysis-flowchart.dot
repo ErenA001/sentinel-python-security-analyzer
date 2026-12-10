@@ -9,7 +9,7 @@ digraph SentinelScanFlow {
     fontname="DejaVu Sans",
     fontsize=18,
     labelloc="t",
-    label="SENTINEL v0.7.5 — SOURCE-CODE ANALYSIS FLOW"
+    label="SENTINEL v0.8.0 — SOURCE-CODE ANALYSIS FLOW"
   ];
   node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9, color="#536273", fillcolor="#F5F8FC", margin="0.14,0.08"];
   edge [fontname="DejaVu Sans", fontsize=8, color="#536273", arrowsize=0.7];

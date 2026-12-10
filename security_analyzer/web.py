@@ -16,6 +16,7 @@ from typing import Any
 from flask import Flask, jsonify, request, send_file, send_from_directory
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
+from dotenv import load_dotenv
 
 from security_analyzer.analyzer import analyze_source, analyze_sources
 from security_analyzer.ai.assistant import (
@@ -27,12 +28,16 @@ from security_analyzer.ai.assistant import (
 from security_analyzer.ai.explainer import ExplanationProviderError, explain_finding, redact_sensitive_text
 from security_analyzer.reports import render_html_report
 from security_analyzer.storage import get_scan, init_db, list_scans, save_scan
+from security_analyzer.web_helpers import summarize_type_check
 
 MAX_FILE_SIZE = 1_000_000
 MAX_ZIP_SIZE = 10_000_000
 MAX_ZIP_TOTAL_SOURCE_SIZE = 5_000_000
 MAX_ZIP_FILES = 25
 MAX_ZIP_ENTRIES = 100
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(PROJECT_ROOT / ".env", override=False)
+
 MAX_REQUEST_SIZE = MAX_ZIP_SIZE + 64 * 1024
 
 
@@ -563,22 +568,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                 for level in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO")
             },
         }
-        raw_type_check = scan_data.get("type_check", {}) or {}
-        type_check_summary = {
-            "status": str(raw_type_check.get("status", "not_requested"))[:24],
-            "error_count": int(raw_type_check.get("error_count", 0)),
-            "warning_count": int(raw_type_check.get("warning_count", 0)),
-            "issues": [
-                {
-                    "line": int(issue.get("line", 0) or 0),
-                    "level": str(issue.get("level", ""))[:12],
-                    "code": str(issue.get("code", ""))[:24],
-                    "message": redact_sensitive_text(issue.get("message", ""))[:160],
-                }
-                for issue in raw_type_check.get("issues", [])[:3]
-                if isinstance(issue, dict)
-            ],
-        }
+        type_check_summary = summarize_type_check(scan_data.get("type_check", {}))
         safe_findings = []
         ranked_findings = sorted(
             scan_data.get("findings", []),

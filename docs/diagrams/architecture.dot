@@ -9,7 +9,7 @@ digraph SentinelArchitecture {
     fontname="DejaVu Sans",
     fontsize=18,
     labelloc="t",
-    label="SENTINEL v0.7.5 — SYSTEM ARCHITECTURE"
+    label="SENTINEL v0.8.0 — SYSTEM ARCHITECTURE"
   ];
   node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, color="#536273", fillcolor="#F5F8FC", margin="0.16,0.10"];
   edge [fontname="DejaVu Sans", fontsize=9, color="#536273", arrowsize=0.75];

@@ -1,0 +1,12 @@
+Sentinel v0.8.1 Presentation Hotfix
+
+Fixes the blank presentation screen when navigating from the cover slide to the architecture slide.
+The architecture slide referenced three Lucide icon identifiers that were not imported. They are now replaced with icons already imported by PresentationMode.jsx.
+
+A regression test was added to ensure every icon referenced by the architecture slide is present in the Lucide import block.
+
+Apply from the Sentinel project root:
+  unzip -o "$HOME/Downloads/sentinel-v0.8.1-presentation-hotfix.zip" -d .
+  cd frontend && npm test && npm run build
+
+Then restart Flask and open http://127.0.0.1:5000.

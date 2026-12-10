@@ -544,3 +544,66 @@ def test_explain_finding_provider_429_is_returned_with_retry_after(client, monke
     assert response.status_code == 429
     assert response.headers.get("Retry-After") == "27"
     assert "rate limit" in response.get_json()["error"].lower()
+
+
+def test_frontend_asset_route_accepts_nested_asset_paths(client):
+    routes = {rule.rule for rule in client.application.url_map.iter_rules()}
+    assert "/assets/<path:filename>" in routes
+
+
+def test_security_assistant_receives_mypy_line_and_severity_fields(client, monkeypatch):
+    monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
+    scan = _create_chat_scan(client)
+    captured = {}
+    scan_data = {
+        "findings": [],
+        "severity_counts": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "INFO": 0},
+        "total_findings": 0,
+        "file_count": 1,
+        "type_check": {
+            "status": "completed",
+            "error_count": 1,
+            "warning_count": 0,
+            "issues": [
+                {
+                    "file_path": "typed.py",
+                    "line_number": 14,
+                    "column": 3,
+                    "severity": "error",
+                    "message": "Incompatible types in assignment",
+                    "code": "assignment",
+                }
+            ],
+        },
+    }
+
+    def fake_chat(message, *, context, history, consent):
+        captured.update(context)
+        return {
+            "provider": "local_guidance",
+            "model": "test",
+            "reply": "Review the type diagnostic.",
+            "disclaimer": "Test response.",
+        }
+
+    monkeypatch.setattr("security_analyzer.web.get_scan", lambda *args: scan_data)
+    monkeypatch.setattr("security_analyzer.web.chat_with_assistant", fake_chat)
+    response = client.post(
+        "/api/assistant/chat",
+        json={
+            "scan_id": scan["scan_id"],
+            "message": "Review this Python security scan",
+            "history": [],
+            "consent": False,
+        },
+    )
+
+    assert response.status_code == 200
+    assert captured["type_check_summary"]["issues"] == [
+        {
+            "line": 14,
+            "level": "ERROR",
+            "code": "assignment",
+            "message": "Incompatible types in assignment",
+        }
+    ]

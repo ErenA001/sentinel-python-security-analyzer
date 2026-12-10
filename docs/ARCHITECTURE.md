@@ -1,8 +1,8 @@
 # Sentinel Programming Language Security Analyzer
 
-## System Architecture — Version 0.7.5
+## System Architecture — Version 0.8.0
 
-This document describes the implemented architecture of Sentinel v0.7.5. It distinguishes the core static-analysis path from optional type-checking and AI-assisted explanation features.
+This document describes the implemented architecture of Sentinel v0.8.0. It distinguishes the core static-analysis path from optional type-checking and AI-assisted explanation features.
 
 ![Sentinel system architecture](diagrams/architecture.svg)
 
@@ -116,6 +116,8 @@ The core analysis does not execute or import submitted source code.
 4. Findings from different scanners are normalized and duplicates are consolidated.
 5. mypy can run as an optional type check. Its diagnostics are reported separately from security findings.
 
+The eight custom security rules cover hardcoded secrets, dynamic code execution, shell invocation, unsafe pickle/YAML deserialization, dynamic SQL construction, weak MD5/SHA-1 hashes, and disabled TLS certificate verification. The analyzer resolves common import aliases for selected APIs, but does not perform whole-program data-flow analysis. A separate exception-quality warning identifies broad or silently ignored exception handlers.
+
 **Main implementation:**
 
 - `security_analyzer/parser.py`
@@ -124,6 +126,7 @@ The core analysis does not execute or import submitted source code.
 - `security_analyzer/integrations/bandit_adapter.py`
 - `security_analyzer/integrations/mypy_adapter.py`
 - `security_analyzer/models.py`
+- `security_analyzer/web_helpers.py`
 
 ### 2.5 Persistence layer
 
