@@ -1,7 +1,7 @@
 
 # Sentinel — Python Programming Language Security Analyzer
 
-**Sentinel Security Analyzer v0.8.2 (local candidate)** is an academic software project for the Programming Languages course (Topic No. 13). It performs static security analysis of Python source code using Python's Abstract Syntax Tree (AST), a focused set of custom security rules, and Bandit. It can optionally run mypy as a separate type-safety check.
+**Sentinel Security Analyzer v0.8.2** is an academic software project for the Programming Languages course (Topic No. 13). It performs static security analysis of Python source code using Python's Abstract Syntax Tree (AST), a focused set of custom security rules, and Bandit. It can optionally run mypy as a separate type-safety check.
 
 The application accepts individual Python files, pasted source code, and ZIP archives containing Python projects. A Flask API powers a React + Vite dashboard, while SQLite stores scan metadata and findings.
 
@@ -394,18 +394,16 @@ Create a production frontend build:
 npm run build
 ```
 
-Validation recorded for the v0.8.2 local candidate:
+Validation recorded for v0.8.2 on macOS (10 Dec 2026):
 
-- Full Python test suite: **134 passed** in the previous macOS run; re-run after this update before publishing.
-- Frontend Node test suite: **11 passed** in the current build workspace.
-- Security Assistant unit tests: **26 passed** in the current build workspace.
-- Selected backend regression tests: **89 passed** (excluding Flask route, Bandit adapter and mypy adapter tests).
-- Python package compile check: passed.
-- Synthetic regression evaluation: **80 samples** across eight custom rules.
-- Full Flask route suite and Vite production build must still be re-run on the target Mac after installing the updated dependencies.
-- NVIDIA live requests require the user's own API key and explicit consent.
+- Full Python test suite: **135 passed**.
+- Frontend Node test suite: **11 passed**.
+- Vite production build: **successful**.
+- `npm ci` reported **0 vulnerabilities**.
+- Synthetic regression evaluation: **80 labeled samples** across eight custom rules. The evaluation reports 100% on this small regression set; it is not a measure of real-world detection accuracy.
+- NVIDIA live requests require the user's own API key and explicit consent; live NVIDIA behavior was not verified as part of this release.
 
-These are local test results, not a hosted CI result. The 80 synthetic examples are regression fixtures, not an independent real-world benchmark.
+These are local verification results, not a hosted CI result. The 80 synthetic examples are regression fixtures, not an independent real-world benchmark.
 
 
 ## Interactive presentation mode
@@ -478,13 +476,15 @@ https://github.com/user-attachments/assets/8bdb3ac0-8e3d-4f32-85f1-6c0fc03210ff
 
 ## Project status
 
-**Sentinel Security Analyzer v0.8.2 is a local development candidate and has not yet been published to GitHub.**
+**Sentinel Security Analyzer v0.8.2 has been pushed to the existing GitHub repository's `main` branch.**
 
-- The public GitHub repository still contains the v0.7.5 release; this v0.8.2 candidate is a local working copy and has not been pushed.
-- The complete Python suite was re-run for v0.8.2; see the latest validation section below.
-- Frontend tests for the v0.8.2 dashboard and presentation update are recorded below.
-- The v0.8.2 Vite production build must be run locally after applying the update.
-- Synthetic regression dataset: **80 examples** across eight custom rules.
-- Existing dashboard screenshots and the older demo video depict an earlier interface. The new interactive presentation mode provides a current animated technical walkthrough; fresh screenshots and a recorded classroom demo are still recommended.
+- Repository: [ErenA001/sentinel-python-security-analyzer](https://github.com/ErenA001/sentinel-python-security-analyzer).
+- GitHub release tag: [`v0.8.2`](https://github.com/ErenA001/sentinel-python-security-analyzer/releases/tag/v0.8.2).
+- Full Python test suite: **135 passed** on macOS (10 Dec 2026).
+- Frontend Node test suite: **11 passed**; the Vite production build completed successfully.
+- `npm ci` reported **0 vulnerabilities**.
+- Synthetic regression dataset: **80 examples** across eight custom rules. Its 100% result applies only to this small hand-labeled regression set and is not a real-world accuracy benchmark.
+- NVIDIA live API behavior was not verified with a real user-owned key; live requests require that key and explicit consent.
+- Existing screenshots and the older demo video depict an earlier interface. Fresh screenshots and a recorded classroom demo are still recommended.
 
-These are local verification results, not a hosted CI result. The academic report and 15-slide course presentation remain separate deliverables. For the existing repository publishing steps and safe handoff to teammates, see [PUBLISH_TO_GITHUB.md](PUBLISH_TO_GITHUB.md).
+These are local verification results, not a hosted CI result. The academic report and 15-slide course presentation remain separate deliverables. See [PUBLISH_TO_GITHUB.md](PUBLISH_TO_GITHUB.md) for repository handoff details.

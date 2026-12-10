@@ -1,14 +1,14 @@
-# Project status — v0.8.2 (local candidate; not yet published)
+# Project status — v0.8.2 (published to GitHub)
 
-## Current candidate validation
+## Current release verification
 
-- Frontend Node test suite: **11 passed** in the current build workspace.
-- Security Assistant unit tests: **26 passed** in the current build workspace.
-- Selected backend regression tests: **89 passed** (excluding Flask route, Bandit adapter and mypy adapter tests).
-- Python package compile check: passed.
-- Full Flask test suite and Vite production build must still be re-run on the target Mac after installing the updated requirements and npm dependencies.
-- NVIDIA live API behavior requires a valid user-owned `NVIDIA_API_KEY`; it has not been tested with a real key in this workspace.
-- Synthetic regression dataset: **80 samples**, 10 per custom rule. These fixtures are not a real-world accuracy benchmark.
+- Full Python test suite: **135 passed** on macOS (10 Dec 2026).
+- Frontend Node test suite: **11 passed**.
+- Vite production build: **successful**.
+- `npm ci` reported **0 vulnerabilities**.
+- Synthetic regression evaluation: **80 hand-labeled samples** across eight custom rules. The reported 100% result is limited to this small regression set and is not a real-world detection-accuracy measure.
+- NVIDIA live API behavior was not verified with a real user-owned key; requests require that key and explicit consent.
+- These are local verification results, not a hosted CI result.
 
 ## Milestone 9: Readability and AI scan summaries (v0.8.2)
 
@@ -20,7 +20,7 @@
 - [x] Require explicit consent before a presentation summary is sent to NVIDIA.
 - [x] Load project-root `.env` automatically with `python-dotenv`; existing environment variables take precedence.
 - [x] Keep `.env` excluded from Git and release packaging.
-- [ ] Re-run the full Flask test suite and Vite production build on the target Mac.
+- [x] Re-run the full Python test suite (**135 passed**) and Vite production build on macOS (10 Dec 2026).
 - [ ] Verify NVIDIA live requests with the user's own key and explicit consent.
 
 ## Milestone 8: Interactive presentation mode (v0.8.1)
@@ -48,7 +48,7 @@
 
 ## Remaining project work
 
-- [ ] Run `npm run build` in `frontend/` after applying the v0.8.2 update.
+- [x] Run `npm run build` in `frontend/` after applying the v0.8.2 update.
 - [ ] Verify the live presentation scan through the local Flask API with Bandit and mypy enabled.
 - [ ] Verify NVIDIA AI responses with the user's own key and explicit consent.
 - [ ] Capture fresh v0.8.2 screenshots and record an updated demonstration video.
@@ -252,9 +252,10 @@ The direct NVIDIA endpoint check confirmed that the pinned model ID is valid and
 
 ## v0.8.2 verification notes
 
-- Frontend Node tests: 11 passed in the current build workspace.
-- Security Assistant unit tests: 26 passed in the current build workspace.
-- Python package compile check: passed.
-- Full Flask test suite and Vite production build must still be re-run on the target Mac after installing the updated requirements and npm dependencies.
-- NVIDIA live API behavior requires a valid user-owned `NVIDIA_API_KEY`; it has not been tested with a real key in this workspace.
-- GitHub has not been updated by this package build. Follow `PUBLISH_TO_GITHUB.md` to publish to the existing repository after reviewing the diff.
+- Full Python test suite: 135 passed on macOS (10 Dec 2026).
+- Frontend Node tests: 11 passed.
+- Vite production build: successful.
+- `npm ci` reported 0 vulnerabilities.
+- Synthetic regression evaluation: 80 hand-labeled samples across eight custom rules; the result is not a real-world accuracy benchmark.
+- NVIDIA live API behavior requires a valid user-owned `NVIDIA_API_KEY` and explicit consent; it was not verified with a real key.
+- The v0.8.2 source update has been pushed to the existing GitHub repository's `main` branch.

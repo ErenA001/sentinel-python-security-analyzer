@@ -1,52 +1,38 @@
-# Publish Sentinel v0.8.2 to the existing GitHub repository
-
-This release updates the existing repository; it does not create a new project or repository.
+# GitHub publication record — Sentinel v0.8.2
 
 Repository: https://github.com/ErenA001/sentinel-python-security-analyzer
+Branch: `main`
+Version: `0.8.2`
+Release tag: `v0.8.2`
+Publication date: 10 December 2026
 
-## 1. Clone the existing repository
+The v0.8.2 application update has been pushed to the existing GitHub repository. This project continues the existing repository history; it is not a new repository.
 
-Run from a folder where you want the Git working copy to live:
+## Release verification
 
-```bash
-git clone https://github.com/ErenA001/sentinel-python-security-analyzer.git sentinel-github-update
-```
+- Python test suite: **135 passed**.
+- Frontend Node test suite: **11 passed**.
+- Vite production build: **successful**.
+- `npm ci` reported **0 vulnerabilities**.
+- Synthetic regression evaluation: **80 hand-labeled samples** across eight custom rules. Results on this small set are not a real-world detection-accuracy benchmark.
+- NVIDIA live API behavior was not verified with a real user-owned key. Live requests require the user's own `NVIDIA_API_KEY` and explicit consent.
+- These are local verification results, not a hosted CI result.
 
-## 2. Copy the v0.8.2 project files into that clone
+## Security handoff
 
-Assuming the downloaded and extracted v0.8.2 folder is `~/Downloads/sentinel-python-security-analyzer-main`, run:
+- Never commit `.env`, API keys, tokens, or credentials.
+- The repository should contain `.env.example`, not a populated `.env` file.
+- `.env` is ignored by Git. Confirm with `git check-ignore -v .env` before working with local credentials.
+- The Flask development server is for local development and demonstration. Do not expose it publicly as a production service without authentication, CSRF protections, and production-grade rate limiting.
+- Submitted Python source is analyzed, not imported or executed by the analyzer.
 
-```bash
-rsync -av \
-  --exclude='.git/' \
-  --exclude='.env' \
-  --exclude='.venv/' \
-  --exclude='venv/' \
-  --exclude='node_modules/' \
-  --exclude='frontend/dist/' \
-  --exclude='instance/' \
-  --exclude='*.sqlite3' \
-  --exclude='__pycache__/' \
-  --exclude='.pytest_cache/' \
-  "$HOME/Downloads/sentinel-python-security-analyzer-main/" \
-  "$HOME/Downloads/sentinel-github-update/"
-```
+## Future update workflow
 
-The command deliberately excludes credentials, local databases, virtual environments and build artifacts. Review the destination before committing.
+1. Clone the existing repository or pull the latest `main` branch.
+2. Create a feature branch before changing application code.
+3. Install Python dependencies from `requirements.txt` and frontend dependencies with `npm ci`.
+4. Run `python -m pytest -q`, `npm test`, and `npm run build`.
+5. Review `git diff --check`, `git status`, and the complete diff. Confirm no secrets or local databases are staged.
+6. Commit the reviewed changes and push the feature branch. Merge through the repository's normal review process.
 
-## 3. Review, commit and push
-
-```bash
-cd "$HOME/Downloads/sentinel-github-update"
-git status --short
-git diff --stat
-git add -A
-git commit -m "Release Sentinel v0.8.2: readable presentation and AI scan summaries"
-git push origin main
-```
-
-If Git reports that the default branch is not `main`, use the branch shown by `git branch --show-current` and push that branch instead. Review the diff and confirm no `.env` file or API key is staged before pushing.
-
-## NVIDIA key safety
-
-Never commit `.env` or paste `NVIDIA_API_KEY` into source code, README files, screenshots, reports or chat. The repository includes only `.env.example`; each user must create their own local `.env`. The `.gitignore` excludes `.env`.
+Do not copy a source-only ZIP over a Git working tree or replace the `.git` directory; keep the existing repository history intact.
